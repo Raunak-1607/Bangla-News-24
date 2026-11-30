@@ -2,7 +2,6 @@ import React from "react";
 import Image from "next/image";
 import logo from "../assets/logo.webp";
 import NavLinks from "./NavLinks";
-import Link from "next/link";
 import AuthInfo from "./AuthInfo";
 
 const Navbar = () => {
@@ -10,24 +9,31 @@ const Navbar = () => {
     dateStyle: "full",
   });
   return (
-    <div className="bg-white ">
-      <div className="navbar bg-base-100  flex justify-between container mx-auto">
-        
-          <div className="flex gap-2 relative left-130">
+    <header className="bg-white shadow-sm">
+      <div className="container mx-auto px-4">
+        {/* Top bar: logo + auth */}
+        <div className="flex items-center justify-between py-2">
+          {/* Logo */}
+          <div className="flex items-center gap-2">
             <Image src={logo} alt="logo" height={40} width={50} />
             <div>
-              <a className="text-[1.5rem] font-bold text-red-800">Bangla News 24</a>
-              <p className="text-xs text-shadow-gray-500">{date}</p>
+              <span className="text-lg sm:text-[1.5rem] font-bold text-red-800 leading-tight block">
+                Bangla News 24
+              </span>
+              <p className="text-[10px] sm:text-xs text-gray-500 hidden sm:block">{date}</p>
             </div>
           </div>
-        
 
-         <AuthInfo/>
+          {/* Auth buttons */}
+          <AuthInfo />
+        </div>
+
+        {/* Nav links — scrollable on mobile */}
+        <div className="border-t border-gray-100">
+          <NavLinks />
+        </div>
       </div>
-      <div>
-        <NavLinks/>
-      </div>
-    </div>
+    </header>
   );
 };
 

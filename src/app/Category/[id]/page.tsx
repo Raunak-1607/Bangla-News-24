@@ -2,82 +2,115 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-export default async function NavLinksPage({ params }: { params: Promise<{ id: string }> }) {
+interface Article {
+    id: string;
+    title: string;
+    description: string;
+    imageUrl: string;
+    imageAlt?: string;
+    category?: string;
+    lastPublished?: string;
+}
+
+export default async function CategoryPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const res = await fetch(`https://news-api-v2.vercel.app/api/category/${id}`);
-    
+    const res = await fetch(`https://news-api-v2.vercel.app/api/category/${id}`, {
+        next: { revalidate: 300 },
+    });
+
     if (!res.ok) {
-        return <div className="text-center mt-10 text-red-500">Error: Could not fetch category.</div>;
+        return (
+            <div className="text-center mt-16 text-red-500 px-4">
+                এই বিভাগের খবর লোড করা যায়নি।
+            </div>
+        );
     }
 
     const text = await res.text();
-    let data;
+    let data: { title?: string; data?: Article[] };
     try {
         data = JSON.parse(text);
-    } catch (e) {
-        console.error("Failed to parse category JSON. Response was:", text.substring(0, 200));
-        return <div className="text-center mt-10 text-red-500">Error parsing category data for </div>;
+    } catch {
+        return (
+            <div className="text-center mt-16 text-red-500 px-4">
+                ডেটা পার্স করতে সমস্যা হয়েছে।
+            </div>
+        );
     }
-    
-    const categoryNews = data.data || [];
+
+    const categoryNews: Article[] = data.data ?? [];
 
     return (
-        <div className="space-y-10 mt-8 container mx-auto">
+        <div className="container mx-auto px-4 py-8">
             {/* Section Heading */}
-            <div className="mb-4">
-                <h2 className="text-xl font-bold text-black mb-3">
-                    {data.title || "Category"}
-                </h2>
-
-                {/* Red Line */}
-                <div className="w-full h-[2px] bg-red-500"></div>
+            <div className="mb-6">
+                <h1 className="text-xl sm:text-2xl font-bold text-black mb-2">
+                    {data.title ?? "বিভাগ"}
+                </h1>
+                <div className="w-full h-[2px] bg-red-500" />
             </div>
 
-            {/* Articles Grid - Moved OUTSIDE the map so all cards share the same grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {categoryNews.map((article: any, index: number) => {
-                    const date = new Date(
-                        article.lastPublished
-                    ).toLocaleString("bn-BD", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                    });
+            {categoryNews.length === 0 ? (
+                <p className="text-center text-gray-500 mt-10">এই বিভাগে কোনো খবর নেই।</p>
+            ) : (
+                /*
+                  Mobile : 1 col
+                  Tablet : 2 col
+                  Desktop: 3 col
+                */
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {categoryNews.map((article, index) => {
+                        const date = article.lastPublished
+                            ? new Date(article.lastPublished).toLocaleString("bn-BD", {
+                                  dateStyle: "medium",
+                                  timeStyle: "short",
+                              })
+                            : "";
 
-                    return (
-                        <Link href={`/Details/${article.id}`} key={index} className="card bg-base-100 shadow-sm hover:shadow-md transition-shadow">
-                            <figure>
-                                <Image
-                                    src={article.imageUrl}
-                                    alt={article.imageAlt || article.title}
-                                    width={500}
-                                    height={300}
-                                    className="w-full h-56 object-cover"
-                                />
-                            </figure>
+                        return (
+                            <Link
+                                href={`/Details/${article.id}`}
+                                key={index}
+                                className="card bg-base-100 shadow-sm hover:shadow-md transition-shadow"
+                            >
+                                <figure>
+                                    <Image
+                                        src={article.imageUrl}
+                                        alt={article.imageAlt ?? article.title}
+                                        width={500}
+                                        height={300}
+                                        className="w-full h-48 sm:h-56 object-cover"
+                                    />
+                                </figure>
 
-                            <div className="card-body">
-                                <p className="text-red-500">
-                                    {article.category}
-                                </p>
+                                <div className="card-body p-4">
+                                    {article.category && (
+                                        <p className="text-red-500 text-xs font-semibold uppercase tracking-wide">
+                                            {article.category}
+                                        </p>
+                                    )}
 
-                                <h2 className="card-title hover:text-red-500">
-                                    {article.title}
-                                </h2>
+                                    <h2 className="card-title text-sm sm:text-base hover:text-red-500 transition-colors leading-snug">
+                                        {article.title}
+                                    </h2>
 
-                                <p className="text-[12px] text-[#525252]">
-                                    {article.description}
-                                </p>
+                                    {article.description && (
+                                        <p className="text-[12px] text-[#525252] line-clamp-2">
+                                            {article.description}
+                                        </p>
+                                    )}
 
-                                <div className="card-actions justify-end">
-                                    <p className="text-[#6B6B6B] text-[10px]">
-                                        {date}
-                                    </p>
+                                    {date && (
+                                        <div className="card-actions justify-end mt-1">
+                                            <p className="text-[#6B6B6B] text-[10px]">{date}</p>
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
-                        </Link>
-                    );
-                })}
-            </div>
+                            </Link>
+                        );
+                    })}
+                </div>
+            )}
         </div>
     );
 }

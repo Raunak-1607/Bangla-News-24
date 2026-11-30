@@ -1,79 +1,82 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+import Link from "next/link";
 
 const SignUpPage = () => {
-  const onSubmit = async(e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     const formData = new FormData(e.currentTarget);
-
     const user = Object.fromEntries(formData.entries());
 
-    // console.log(user);
-    const {data , error} = await authClient.signUp.email({
-        name: user.name as string,
-        email: user.email as string,
-        password: user.password as string,
-        callbackURL:"/"
-    }) 
-
-    console.log(data , error);
+    const { data, error } = await authClient.signUp.email({
+      name: user.name as string,
+      email: user.email as string,
+      password: user.password as string,
+      callbackURL: "/",
+    });
+    console.log(data, error);
   };
 
   return (
-    <div>
-      <form onSubmit={onSubmit}>
-        <div>
-          <div className="hero-content flex-col lg:flex-row-reverse">
-            <div className="card bg-base-100 w-full max-w-sm shrink-0 shadow-2xl">
-              <div className="card-body">
-                <fieldset className="fieldset">
-                  <label className="label">Name</label>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm bg-white rounded-2xl shadow-lg p-6 sm:p-8">
+        {/* Heading */}
+        <h1 className="text-2xl sm:text-3xl font-bold text-center mb-1">নতুন অ্যাকাউন্ট</h1>
+        <p className="text-center text-gray-500 text-sm mb-6">নিবন্ধন করুন এবং শুরু করুন</p>
 
-                  <input
-                    type="text"
-                    name="name"
-                    className="input"
-                    placeholder="Name"
-                  />
-
-                  <label className="label">Email</label>
-
-                  <input
-                    type="email"
-                    name="email"
-                    className="input"
-                    placeholder="Email"
-                  />
-
-                  <label className="label">Password</label>
-
-                  <input
-                    type="password"
-                    name="password"
-                    className="input"
-                    placeholder="Password"
-                  />
-
-                  <div>
-                    <a className="link link-hover">
-                      Forgot password?
-                    </a>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="btn bg-red-600 text-white mt-4"
-                  >
-                    Sign Up
-                  </button>
-                </fieldset>
-              </div>
-            </div>
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">নাম</label>
+            <input
+              type="text"
+              name="name"
+              required
+              placeholder="আপনার নাম"
+              className="input input-bordered w-full"
+            />
           </div>
-        </div>
-      </form>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">ইমেইল</label>
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="your@email.com"
+              className="input input-bordered w-full"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">পাসওয়ার্ড</label>
+            <input
+              type="password"
+              name="password"
+              required
+              placeholder="••••••••"
+              className="input input-bordered w-full"
+            />
+            <a href="#" className="text-xs text-red-600 hover:underline mt-1 inline-block">
+              পাসওয়ার্ড ভুলে গেছেন?
+            </a>
+          </div>
+
+          <button
+            type="submit"
+            className="btn bg-red-700 text-white w-full hover:bg-red-800 border-none mt-1"
+          >
+            নিবন্ধন করুন
+          </button>
+        </form>
+
+        <p className="text-center text-sm text-gray-500 mt-5">
+          ইতিমধ্যে অ্যাকাউন্ট আছে?{" "}
+          <Link href="/SignIn" className="text-red-600 font-medium hover:underline">
+            সাইন ইন করুন
+          </Link>
+        </p>
+      </div>
     </div>
   );
 };
