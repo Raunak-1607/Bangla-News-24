@@ -3,6 +3,7 @@ import Image from "next/image";
 import logo from "../assets/logo.webp";
 import NavLinks from "./NavLinks";
 import AuthInfo from "./AuthInfo";
+import Link from "next/link";
 
 const Navbar = () => {
   const date = new Date().toLocaleDateString("bn-BD", {
@@ -14,6 +15,9 @@ const Navbar = () => {
         {/* Top bar: logo + auth */}
         <div className="flex items-center justify-between py-2">
           {/* Logo */}
+
+          <Link href={"/"}>
+          
           <div className="flex items-center gap-2">
             <Image src={logo} alt="logo" height={40} width={50} />
             <div>
@@ -23,6 +27,7 @@ const Navbar = () => {
               <p className="text-[10px] sm:text-xs text-gray-500 hidden sm:block">{date}</p>
             </div>
           </div>
+          </Link>
 
           {/* Auth buttons */}
           <AuthInfo />
