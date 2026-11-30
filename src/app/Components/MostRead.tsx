@@ -14,7 +14,7 @@ const MostRead = async () => {
     const mostRead: MostReadArticle[] = data.data;
 
     return (
-        <div className="bg-white rounded-lg shadow-sm p-4 mt-4 lg:mt-0 lg:sticky lg:top-[120px]">
+        <div className="bg-white rounded-lg shadow-sm p-4 mt-4 lg:mt-0 lg:sticky lg:top-[152px]">
             {/* Heading */}
             <div className="mb-4">
                 <h2 className="text-lg font-bold text-black">সর্বাধিক পঠিত</h2>
