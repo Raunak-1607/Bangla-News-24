@@ -9,7 +9,7 @@ const Navbar = () => {
     dateStyle: "full",
   });
   return (
-    <header className="bg-white shadow-sm">
+    <header className="bg-transparent">
       <div className="container mx-auto px-4">
         {/* Top bar: logo + auth */}
         <div className="flex items-center justify-between py-2">

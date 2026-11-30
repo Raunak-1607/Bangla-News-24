@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @plugin "daisyui";
+@plugin "./hero.ts";
+@source "../../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
 
 /* Hide scrollbar while keeping scroll functionality */
 .scrollbar-none {
@@ -8,6 +10,13 @@
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+/* Smooth native anchor & scroll behavior when motion is allowed */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Smooth image loading */

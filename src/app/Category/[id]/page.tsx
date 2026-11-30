@@ -1,6 +1,11 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import {
+    AnimatedRedLine,
+    RevealCard,
+    RevealSection,
+} from '@/app/Components/MotionPrimitives';
 
 interface Article {
     id: string;
@@ -43,12 +48,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
     return (
         <div className="container mx-auto px-4 py-8">
             {/* Section Heading */}
-            <div className="mb-6">
+            <RevealSection className="mb-6">
                 <h1 className="text-xl sm:text-2xl font-bold text-black mb-2">
                     {data.title ?? "বিভাগ"}
                 </h1>
-                <div className="w-full h-[2px] bg-red-500" />
-            </div>
+                <AnimatedRedLine />
+            </RevealSection>
 
             {categoryNews.length === 0 ? (
                 <p className="text-center text-gray-500 mt-10">এই বিভাগে কোনো খবর নেই।</p>
@@ -68,45 +73,46 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
                             : "";
 
                         return (
-                            <Link
-                                href={`/Details/${article.id}`}
-                                key={index}
-                                className="card bg-base-100 shadow-sm hover:shadow-md transition-shadow"
-                            >
-                                <figure>
-                                    <Image
-                                        src={article.imageUrl}
-                                        alt={article.imageAlt ?? article.title}
-                                        width={500}
-                                        height={300}
-                                        className="w-full h-48 sm:h-56 object-cover"
-                                    />
-                                </figure>
+                            <RevealCard key={index} index={index} className="h-full">
+                                <Link
+                                    href={`/Details/${article.id}`}
+                                    className="card bg-base-100 shadow-sm hover:shadow-md transition-shadow duration-300 h-full group"
+                                >
+                                    <figure className="overflow-hidden">
+                                        <Image
+                                            src={article.imageUrl}
+                                            alt={article.imageAlt ?? article.title}
+                                            width={500}
+                                            height={300}
+                                            className="w-full h-48 sm:h-56 object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                                        />
+                                    </figure>
 
-                                <div className="card-body p-4">
-                                    {article.category && (
-                                        <p className="text-red-500 text-xs font-semibold uppercase tracking-wide">
-                                            {article.category}
-                                        </p>
-                                    )}
+                                    <div className="card-body p-4">
+                                        {article.category && (
+                                            <p className="text-red-500 text-xs font-semibold uppercase tracking-wide">
+                                                {article.category}
+                                            </p>
+                                        )}
 
-                                    <h2 className="card-title text-sm sm:text-base hover:text-red-500 transition-colors leading-snug">
-                                        {article.title}
-                                    </h2>
+                                        <h2 className="card-title text-sm sm:text-base group-hover:text-red-500 transition-colors leading-snug">
+                                            {article.title}
+                                        </h2>
 
-                                    {article.description && (
-                                        <p className="text-[12px] text-[#525252] line-clamp-2">
-                                            {article.description}
-                                        </p>
-                                    )}
+                                        {article.description && (
+                                            <p className="text-[12px] text-[#525252] line-clamp-2">
+                                                {article.description}
+                                            </p>
+                                        )}
 
-                                    {date && (
-                                        <div className="card-actions justify-end mt-1">
-                                            <p className="text-[#6B6B6B] text-[10px]">{date}</p>
-                                        </div>
-                                    )}
-                                </div>
-                            </Link>
+                                        {date && (
+                                            <div className="card-actions justify-end mt-1">
+                                                <p className="text-[#6B6B6B] text-[10px]">{date}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </Link>
+                            </RevealCard>
                         );
                     })}
                 </div>

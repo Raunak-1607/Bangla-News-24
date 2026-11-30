@@ -4,6 +4,11 @@ import "./globals.css";
 import Navbar from "./Components/Navbar";
 import Marquee from "./Components/Marquee";
 import Footer from "./Components/Footer";
+import { Providers } from "./Components/Providers";
+import {
+  ScrollProgressBar,
+  StickyHeaderWrapper,
+} from "./Components/MotionPrimitives";
 
 import { Noto_Sans_Bengali } from "next/font/google";
 
@@ -28,15 +33,18 @@ export default function RootLayout({
       className={`${notoSansBengali.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* Sticky header: Navbar + Marquee ticker move together */}
-        <div className="sticky top-0 z-50">
-          <Navbar/>
-          <Marquee/>
-        </div>
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer/>
+        <Providers>
+          <ScrollProgressBar />
+          {/* Sticky header: Navbar + Marquee ticker move together */}
+          <StickyHeaderWrapper>
+            <Navbar/>
+            <Marquee/>
+          </StickyHeaderWrapper>
+          <main className="flex-1">
+            {children}
+          </main>
+          <Footer/>
+        </Providers>
       </body>
     </html>
   );

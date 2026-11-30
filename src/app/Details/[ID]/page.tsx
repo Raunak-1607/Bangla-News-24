@@ -1,7 +1,10 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import {
+  ParallaxImage,
+  RevealSection,
+} from '@/app/Components/MotionPrimitives';
 
 interface BodyBlock {
   type: string;
@@ -63,44 +66,48 @@ const DetailsPage = async ({ params }: { params: Promise<{ ID: string }> }) => {
 
   return (
     <article className="max-w-[840px] mx-auto px-4 pt-8 pb-16">
-      {/* Category & Byline */}
-      <div className="mb-3">
-        <span className="text-red-500 font-semibold text-sm uppercase tracking-wide">
-          বিস্তারিত
-        </span>
-      </div>
-
-      {/* Title */}
-      <h1 className="text-3xl font-bold leading-snug mb-4">{news.title}</h1>
-
-      {/* Byline */}
-      {news.byline && news.byline.length > 0 && (
-        <div className="text-sm text-gray-500 mb-2">
-          {news.byline.map((b, i) => (
-            <span key={i}>
-              <strong>{b.name}</strong>
-              {b.role ? `, ${b.role}` : ''}
-              {i < news.byline!.length - 1 ? ' | ' : ''}
-            </span>
-          ))}
+      <RevealSection>
+        {/* Category & Byline */}
+        <div className="mb-3">
+          <span className="text-red-500 font-semibold text-sm uppercase tracking-wide">
+            বিস্তারিত
+          </span>
         </div>
-      )}
 
-      {/* Date */}
-      {publishedDate && (
-        <p className="text-xs text-gray-400 mb-6">{publishedDate}</p>
-      )}
+        {/* Title */}
+        <h1 className="text-3xl font-bold leading-snug mb-4">{news.title}</h1>
 
-      {/* Hero Image */}
+        {/* Byline */}
+        {news.byline && news.byline.length > 0 && (
+          <div className="text-sm text-gray-500 mb-2">
+            {news.byline.map((b, i) => (
+              <span key={i}>
+                <strong>{b.name}</strong>
+                {b.role ? `, ${b.role}` : ''}
+                {i < news.byline!.length - 1 ? ' | ' : ''}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Date */}
+        {publishedDate && (
+          <p className="text-xs text-gray-400 mb-6">{publishedDate}</p>
+        )}
+      </RevealSection>
+
+      {/* Hero Image with subtle parallax */}
       {heroImage?.url && (
         <figure className="mb-6">
-          <Image
-            src={heroImage.url}
-            alt={heroImage.altText ?? news.title}
-            width={heroImage.width ?? 840}
-            height={heroImage.height ?? 473}
-            className="w-full rounded object-cover"
-          />
+          <ParallaxImage offset={16} className="rounded">
+            <Image
+              src={heroImage.url}
+              alt={heroImage.altText ?? news.title}
+              width={heroImage.width ?? 840}
+              height={heroImage.height ?? 473}
+              className="w-full rounded object-cover"
+            />
+          </ParallaxImage>
           {heroImage.caption && (
             <figcaption className="text-xs text-gray-500 mt-1 text-center">
               {heroImage.caption}
@@ -110,15 +117,17 @@ const DetailsPage = async ({ params }: { params: Promise<{ ID: string }> }) => {
       )}
 
       {/* Body text */}
-      <div className="space-y-4 text-[18px] leading-[1.8] text-[#2a2a2a]">
-        {textBlocks.length > 0 ? (
-          textBlocks.map((block, i) => (
-            <p key={i}>{block.text}</p>
-          ))
-        ) : (
-          <p className="text-gray-500">এই নিবন্ধের বিষয়বস্তু পাওয়া যায়নি।</p>
-        )}
-      </div>
+      <RevealSection delay={0.1}>
+        <div className="space-y-4 text-[18px] leading-[1.8] text-[#2a2a2a]">
+          {textBlocks.length > 0 ? (
+            textBlocks.map((block, i) => (
+              <p key={i}>{block.text}</p>
+            ))
+          ) : (
+            <p className="text-gray-500">এই নিবন্ধের বিষয়বস্তু পাওয়া যায়নি।</p>
+          )}
+        </div>
+      </RevealSection>
 
       {/* Back link */}
       <div className="mt-10">

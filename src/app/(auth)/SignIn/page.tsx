@@ -1,26 +1,72 @@
 "use client";
 import { authClient } from "@/lib/auth-client";
-import React from "react";
+import { addToast } from "@heroui/toast";
+import { useRouter } from "next/navigation";
+import React, { useState } from "react";
 
 const SignInPage = () => {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setLoading(true);
     const formData = new FormData(e.currentTarget);
     const user = Object.fromEntries(formData.entries());
-    const { data, error } = await authClient.signIn.email({
-      email: user.email as string,
-      password: user.password as string,
-      callbackURL: "/",
-    });
-    console.log(data, error);
+
+    try {
+      const { error } = await authClient.signIn.email({
+        email: user.email as string,
+        password: user.password as string,
+        callbackURL: "/",
+      });
+
+      if (error) {
+        addToast({
+          title: "লগইন ব্যর্থ হয়েছে",
+          description: error.message || "ইমেইল বা পাসওয়ার্ড সঠিক নয়।",
+          color: "danger",
+        });
+      } else {
+        addToast({
+          title: "সফলভাবে লগইন হয়েছে!",
+          description: "হোম পেজে নিয়ে যাওয়া হচ্ছে...",
+          color: "success",
+        });
+        router.push("/");
+        router.refresh();
+      }
+    } catch {
+      addToast({
+        title: "ত্রুটি ঘটেছে",
+        description: "সার্ভারের সাথে সংযোগ করা যায়নি।",
+        color: "danger",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const signInGoogle = async () => {
-    await authClient.signIn.social({ provider: "google" });
+    const { error } = await authClient.signIn.social({ provider: "google" });
+    if (error) {
+      addToast({
+        title: "Google সাইন ইন ব্যর্থ হয়েছে",
+        description: error.message || "আবার চেষ্টা করুন।",
+        color: "danger",
+      });
+    }
   };
 
   const signInGitHub = async () => {
-    await authClient.signIn.social({ provider: "github" });
+    const { error } = await authClient.signIn.social({ provider: "github" });
+    if (error) {
+      addToast({
+        title: "GitHub সাইন ইন ব্যর্থ হয়েছে",
+        description: error.message || "আবার চেষ্টা করুন।",
+        color: "danger",
+      });
+    }
   };
 
   return (
@@ -56,8 +102,12 @@ const SignInPage = () => {
             </a>
           </div>
 
-          <button type="submit" className="btn bg-red-700 text-white w-full hover:bg-red-800 border-none">
-            লগইন করুন
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn bg-red-700 text-white w-full hover:bg-red-800 border-none disabled:opacity-60"
+          >
+            {loading ? "লগইন হচ্ছে..." : "লগইন করুন"}
           </button>
         </form>
 

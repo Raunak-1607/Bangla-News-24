@@ -1,6 +1,11 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+  AnimatedRedLine,
+  RevealCard,
+  RevealSection,
+} from "./MotionPrimitives";
 
 interface sectionProps{
   title: string;
@@ -27,7 +32,7 @@ const AllNews = ({ sections }: { sections: sectionProps[] }) => {
   return (
     <div className="space-y-10 mt-8">
       {filteredNews.map((section, sectionIndex) => (
-        <section key={sectionIndex}>
+        <RevealSection key={sectionIndex}>
           
           {/* Section Heading */}
           <div className="mb-4">
@@ -36,7 +41,7 @@ const AllNews = ({ sections }: { sections: sectionProps[] }) => {
             </h2>
 
             {/* Red Line */}
-            <div className="w-full h-[2px] bg-red-500"></div>
+            <AnimatedRedLine />
           </div>
 
           {/* Articles Grid */}
@@ -50,47 +55,49 @@ const AllNews = ({ sections }: { sections: sectionProps[] }) => {
               });
 
               return (
-                <Link href={`Details/${article.id}`} key={`${sectionIndex}-${articleIndex}`}>
-                
-                <div
+                <RevealCard
                   key={`${sectionIndex}-${articleIndex}`}
-                  className="card bg-base-100 shadow-sm"
+                  index={articleIndex}
+                  className="h-full"
                 >
-                  <figure>
-                    <Image
-                      src={article.imageUrl}
-                      alt={article.imageAlt}
-                      width={500}
-                      height={300}
-                      className="w-full h-56 object-cover"
-                    />
-                  </figure>
+                  <Link href={`Details/${article.id}`} className="block h-full group">
+                    <div className="card bg-base-100 shadow-sm hover:shadow-md transition-shadow duration-300 h-full">
+                      <figure className="overflow-hidden">
+                        <Image
+                          src={article.imageUrl}
+                          alt={article.imageAlt}
+                          width={500}
+                          height={300}
+                          className="w-full h-56 object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                        />
+                      </figure>
 
-                  <div className="card-body">
-                    <p className="text-red-500">
-                      {section.title}
-                    </p>
+                      <div className="card-body">
+                        <p className="text-red-500">
+                          {section.title}
+                        </p>
 
-                    <h2 className="card-title hover:text-red-500">
-                      {article.title}
-                    </h2>
+                        <h2 className="card-title group-hover:text-red-500 transition-colors">
+                          {article.title}
+                        </h2>
 
-                    <p className="text-[12px] text-[#525252]">
-                      {article.description}
-                    </p>
+                        <p className="text-[12px] text-[#525252]">
+                          {article.description}
+                        </p>
 
-                    <div className="card-actions justify-end">
-                      <p className="text-[#6B6B6B] text-[10px]">
-                        {date}
-                      </p>
+                        <div className="card-actions justify-end">
+                          <p className="text-[#6B6B6B] text-[10px]">
+                            {date}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-                </Link>
+                  </Link>
+                </RevealCard>
               );
             })}
           </div>
-        </section>
+        </RevealSection>
       ))}
     </div>
   );

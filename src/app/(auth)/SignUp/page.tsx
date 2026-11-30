@@ -1,21 +1,53 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+import { addToast } from "@heroui/toast";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const SignUpPage = () => {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setLoading(true);
     const formData = new FormData(e.currentTarget);
     const user = Object.fromEntries(formData.entries());
 
-    const { data, error } = await authClient.signUp.email({
-      name: user.name as string,
-      email: user.email as string,
-      password: user.password as string,
-      callbackURL: "/",
-    });
-    console.log(data, error);
+    try {
+      const { error } = await authClient.signUp.email({
+        name: user.name as string,
+        email: user.email as string,
+        password: user.password as string,
+        callbackURL: "/",
+      });
+
+      if (error) {
+        addToast({
+          title: "নিবন্ধন ব্যর্থ হয়েছে",
+          description: error.message || "আবার চেষ্টা করুন।",
+          color: "danger",
+        });
+      } else {
+        addToast({
+          title: "অ্যাকাউন্ট তৈরি হয়েছে!",
+          description: "হোম পেজে নিয়ে যাওয়া হচ্ছে...",
+          color: "success",
+        });
+        router.push("/");
+        router.refresh();
+      }
+    } catch {
+      addToast({
+        title: "ত্রুটি ঘটেছে",
+        description: "সার্ভারের সাথে সংযোগ করা যায়নি।",
+        color: "danger",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -64,9 +96,10 @@ const SignUpPage = () => {
 
           <button
             type="submit"
-            className="btn bg-red-700 text-white w-full hover:bg-red-800 border-none mt-1"
+            disabled={loading}
+            className="btn bg-red-700 text-white w-full hover:bg-red-800 border-none mt-1 disabled:opacity-60"
           >
-            নিবন্ধন করুন
+            {loading ? "নিবন্ধন হচ্ছে..." : "নিবন্ধন করুন"}
           </button>
         </form>
 
