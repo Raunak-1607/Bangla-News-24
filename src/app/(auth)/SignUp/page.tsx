@@ -14,7 +14,8 @@ const SignUpPage = () => {
     const {data , error} = await authClient.signUp.email({
         name: user.name as string,
         email: user.email as string,
-        password: user.password as string
+        password: user.password as string,
+        callbackURL:"/"
     }) 
 
     console.log(data , error);

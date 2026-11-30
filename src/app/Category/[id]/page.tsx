@@ -7,7 +7,7 @@ export default async function NavLinksPage({ params }: { params: Promise<{ id: s
     const res = await fetch(`https://news-api-v2.vercel.app/api/category/${id}`);
     
     if (!res.ok) {
-        return <div className="text-center mt-10 text-red-500">Error: Could not fetch category "{id}".</div>;
+        return <div className="text-center mt-10 text-red-500">Error: Could not fetch category.</div>;
     }
 
     const text = await res.text();
@@ -16,7 +16,7 @@ export default async function NavLinksPage({ params }: { params: Promise<{ id: s
         data = JSON.parse(text);
     } catch (e) {
         console.error("Failed to parse category JSON. Response was:", text.substring(0, 200));
-        return <div className="text-center mt-10 text-red-500">Error parsing category data for "{id}"</div>;
+        return <div className="text-center mt-10 text-red-500">Error parsing category data for </div>;
     }
     
     const categoryNews = data.data || [];
